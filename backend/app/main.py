@@ -1,0 +1,40 @@
+from fastapi import FastAPI
+
+from app.routes.upload_routes import router as upload_router
+
+
+app = FastAPI(
+    title="PDF Master API",
+    description="An all-in-one PDF management platform.",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
+
+
+app.include_router(upload_router)
+
+
+@app.get("/", tags=["General"])
+async def home():
+    return {
+        "success": True,
+        "message": "Welcome to PDF Master API!"
+    }
+
+
+@app.get("/health", tags=["General"])
+async def health_check():
+    return {
+        "success": True,
+        "message": "PDF Master API is running successfully."
+    }
+
+
+@app.get("/api/v1/info", tags=["General"])
+async def application_info():
+    return {
+        "success": True,
+        "application": "PDF Master",
+        "version": "1.0.0"
+    }
