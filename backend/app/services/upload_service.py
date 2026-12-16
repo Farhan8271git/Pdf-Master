@@ -1,10 +1,7 @@
-
 import uuid
 from pathlib import Path
 
 from fastapi import UploadFile
-from pypdf import PdfReader
-from pypdf.errors import PdfReadError
 
 from app.config import (
     CHUNK_SIZE,
@@ -12,44 +9,20 @@ from app.config import (
     UPLOAD_DIR,
 )
 
-
-class UploadValidationError(Exception):
-    """Raised when an uploaded PDF fails validation."""
-
-
-def validate_pdf(file_path: Path) -> None:
-    """Validate the structural integrity of a PDF file."""
-
-    try:
-        reader = PdfReader(str(file_path), strict=True)
-
-        if reader.is_encrypted:
-            raise UploadValidationError(
-                "Encrypted PDFs are not supported."
-            )
-
-        if len(reader.pages) == 0:
-            raise UploadValidationError(
-                "PDF must contain at least one page."
-            )
-
-    except UploadValidationError:
-        raise
-
-    except Exception as error:
-        raise UploadValidationError(
-            "The uploaded file is corrupted or is not a valid PDF."
-        ) from error
+from app.utils.pdf_validation import (
+    PDFValidationError,
+    validate_pdf,
+)
 
 
 async def save_pdf(upload: UploadFile) -> dict:
     """Validate and save an uploaded PDF."""
 
     if not upload.filename:
-        raise UploadValidationError("Filename is required.")
+        raise PDFValidationError("Filename is required.")
 
     if Path(upload.filename).suffix.lower() != ".pdf":
-        raise UploadValidationError("Only PDF files are allowed.")
+        raise PDFValidationError("Only PDF files are allowed.")
 
     file_id = str(uuid.uuid4())
     filename = f"{file_id}.pdf"
@@ -65,7 +38,7 @@ async def save_pdf(upload: UploadFile) -> dict:
         header = await upload.read(8)
 
         if not header.startswith(b"%PDF-"):
-            raise UploadValidationError(
+            raise PDFValidationError(
                 "Invalid PDF file signature."
             )
 
@@ -82,7 +55,7 @@ async def save_pdf(upload: UploadFile) -> dict:
                 file_size += len(chunk)
 
                 if file_size > MAX_FILE_SIZE:
-                    raise UploadValidationError(
+                    raise PDFValidationError(
                         "PDF exceeds the maximum allowed size of 10 MB."
                     )
 
