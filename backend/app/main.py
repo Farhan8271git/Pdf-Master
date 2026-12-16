@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.routes.upload_routes import router as upload_router
 from app.routes.merge_routes import router as merge_router
+from app.routes.split_routes import router as split_router
 
 app = FastAPI(
     title="PDF Master API",
@@ -14,6 +15,8 @@ app = FastAPI(
 
 app.include_router(upload_router)
 app.include_router(merge_router)
+app.include_router(split_router)
+
 
 @app.get("/", tags=["General"])
 async def home():
