@@ -1,20 +1,50 @@
+
 import uuid
 from pathlib import Path
 
 from fastapi import UploadFile
+from pypdf import PdfReader
+from pypdf.errors import PdfReadError
 
-BASE_DIR = Path(__file__).resolve().parents[2]
-UPLOAD_DIR = BASE_DIR / "storage" / "uploads"
-
-MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
-CHUNK_SIZE = 1024 * 1024  # 1 MB
+from app.config import (
+    CHUNK_SIZE,
+    MAX_FILE_SIZE,
+    UPLOAD_DIR,
+)
 
 
 class UploadValidationError(Exception):
     """Raised when an uploaded PDF fails validation."""
 
 
+def validate_pdf(file_path: Path) -> None:
+    """Validate the structural integrity of a PDF file."""
+
+    try:
+        reader = PdfReader(str(file_path), strict=True)
+
+        if reader.is_encrypted:
+            raise UploadValidationError(
+                "Encrypted PDFs are not supported."
+            )
+
+        if len(reader.pages) == 0:
+            raise UploadValidationError(
+                "PDF must contain at least one page."
+            )
+
+    except UploadValidationError:
+        raise
+
+    except Exception as error:
+        raise UploadValidationError(
+            "The uploaded file is corrupted or is not a valid PDF."
+        ) from error
+
+
 async def save_pdf(upload: UploadFile) -> dict:
+    """Validate and save an uploaded PDF."""
+
     if not upload.filename:
         raise UploadValidationError("Filename is required.")
 
@@ -35,7 +65,9 @@ async def save_pdf(upload: UploadFile) -> dict:
         header = await upload.read(8)
 
         if not header.startswith(b"%PDF-"):
-            raise UploadValidationError("Invalid PDF file signature.")
+            raise UploadValidationError(
+                "Invalid PDF file signature."
+            )
 
         with temp_path.open("xb") as output_file:
             output_file.write(header)
@@ -55,6 +87,8 @@ async def save_pdf(upload: UploadFile) -> dict:
                     )
 
                 output_file.write(chunk)
+
+        validate_pdf(temp_path)
 
         temp_path.replace(file_path)
 

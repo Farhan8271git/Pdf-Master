@@ -39,3 +39,7 @@ htmlcov/
 # Build files
 dist/
 build/
+
+# Processed PDF files
+backend/storage/processed/*
+!backend/storage/processed/.gitkeep
