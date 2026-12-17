@@ -5,6 +5,8 @@ from app.routes.merge_routes import router as merge_router
 from app.routes.split_routes import router as split_router
 from app.routes.rotate_routes import router as rotate_router
 from app.routes.compress_routes import router as compress_router
+from app.routes.protect_routes import router as protect_router
+
 
 app = FastAPI(
     title="PDF Master API",
@@ -20,6 +22,10 @@ app.include_router(merge_router)
 app.include_router(split_router)
 app.include_router(rotate_router)
 app.include_router( compress_router, prefix="/api/v1/pdf", tags=["PDF"] )
+app.include_router( protect_router, prefix="/api/v1/pdf", tags=["PDF Protection"])
+
+
+
 
 @app.get("/", tags=["General"])
 async def home():
