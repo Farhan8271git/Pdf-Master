@@ -7,7 +7,7 @@ from app.routes.rotate_routes import router as rotate_router
 from app.routes.compress_routes import router as compress_router
 from app.routes.protect_routes import router as protect_router
 from app.routes.unlock_routes import router as unlock_router
-
+from app.routes.watermark_routes import router as watermark_router
 
 
 
@@ -27,7 +27,7 @@ app.include_router(rotate_router)
 app.include_router( compress_router, prefix="/api/v1/pdf", tags=["PDF"] )
 app.include_router( protect_router, prefix="/api/v1/pdf", tags=["PDF Protection"])
 app.include_router( unlock_router, prefix="/api/v1/pdf", tags=["PDF Unlocking"] )
-
+app.include_router( watermark_router, prefix="/api/v1/pdf", tags=["PDF Watermark"] )
 
 
 @app.get("/", tags=["General"])
